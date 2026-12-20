@@ -1,0 +1,38 @@
+{
+  "pin": {
+    "version": "0.2.0",
+    "files": 79,
+    "sha256": "216267dc5e61cde6801d6848abb2f7d24470ad4578293ff719eda573b266e10f",
+    "integrity": "sha512-fk20GvJYkCF4ptri8cbmU40zpZui3LAYym/Uit2e4+am4uPijknPy/tXb/FxI4s6tpPHfgwEfQwJxWrr4Tfecg=="
+  },
+  "matrix": [
+    {
+      "node": "v22.14.0",
+      "postgres": "16.16",
+      "histories": 80,
+      "steps": 432,
+      "sha256": "adb78b3473a011b8f5562b724e4229bafc31ca5484275b2d8303f0496f405a72"
+    },
+    {
+      "node": "v22.14.0",
+      "postgres": "18.7",
+      "histories": 80,
+      "steps": 432,
+      "sha256": "adb78b3473a011b8f5562b724e4229bafc31ca5484275b2d8303f0496f405a72"
+    },
+    {
+      "node": "v24.11.1",
+      "postgres": "16.16",
+      "histories": 80,
+      "steps": 432,
+      "sha256": "adb78b3473a011b8f5562b724e4229bafc31ca5484275b2d8303f0496f405a72"
+    },
+    {
+      "node": "v24.11.1",
+      "postgres": "18.7",
+      "histories": 80,
+      "steps": 432,
+      "sha256": "adb78b3473a011b8f5562b724e4229bafc31ca5484275b2d8303f0496f405a72"
+    }
+  ]
+}

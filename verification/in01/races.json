@@ -1,0 +1,98 @@
+[
+  {
+    "id": "Q1",
+    "barrier": "pg_blocking_pids",
+    "first": "accepted",
+    "second": "duplicate",
+    "total": 2,
+    "children": 1,
+    "requests": 1
+  },
+  {
+    "id": "Q2",
+    "barrier": "pg_blocking_pids",
+    "first": "accepted",
+    "second": "InboxReplayConflictError",
+    "total": 2,
+    "children": 1,
+    "requests": 1
+  },
+  {
+    "id": "Q3",
+    "barrier": "pg_blocking_pids",
+    "first": "accepted",
+    "second": "accepted",
+    "total": 3,
+    "children": 2,
+    "requests": 2
+  },
+  {
+    "id": "Q4",
+    "barrier": "pg_blocking_pids",
+    "first": "accepted",
+    "second": "InboxReplayConflictError",
+    "total": 3,
+    "children": 1,
+    "requests": 1
+  },
+  {
+    "id": "P3",
+    "barrier": "SKIP LOCKED",
+    "first": "accepted",
+    "second": "skip",
+    "total": 2,
+    "children": 1,
+    "requests": 1
+  },
+  {
+    "id": "L1",
+    "barrier": "two uncommitted accepts",
+    "first": "accepted",
+    "second": "accepted",
+    "total": 2,
+    "children": 0,
+    "requests": 0
+  },
+  {
+    "id": "L2",
+    "barrier": "pg_blocking_pids",
+    "first": "accepted",
+    "second": "duplicate",
+    "total": 1,
+    "children": 0,
+    "requests": 0
+  },
+  {
+    "id": "P1",
+    "replies": [
+      {
+        "purged": 1
+      },
+      "InboxStateConflictError"
+    ],
+    "children": 0,
+    "receipts": 1
+  },
+  {
+    "id": "P2",
+    "replies": [
+      "accepted",
+      {
+        "purged": 1
+      },
+      "duplicate",
+      "InboxStateConflictError"
+    ],
+    "children": 1,
+    "receipts": 2
+  },
+  {
+    "id": "S1",
+    "replies": [
+      "accepted",
+      "InboxReplayConflictError"
+    ],
+    "children": 0,
+    "receipts": 2
+  }
+]

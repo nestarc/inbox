@@ -1,0 +1,106 @@
+[
+  {
+    "id": "07",
+    "reply": "lost",
+    "committed": [
+      {
+        "status": "PENDING",
+        "version": 4,
+        "token": 1,
+        "requeues": 1
+      }
+    ],
+    "retry": "InboxStateConflictError",
+    "final": [
+      {
+        "status": "COMPLETED",
+        "version": 6,
+        "token": 2,
+        "requeues": 1
+      }
+    ],
+    "log": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    }
+  },
+  {
+    "id": "08",
+    "reply": "lost",
+    "committed": [
+      {
+        "status": "PENDING",
+        "version": 4,
+        "token": 1,
+        "requeues": 1
+      }
+    ],
+    "retry": "InboxStateConflictError",
+    "final": [
+      {
+        "status": "COMPLETED",
+        "version": 6,
+        "token": 2,
+        "requeues": 1
+      }
+    ],
+    "log": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    }
+  }
+]

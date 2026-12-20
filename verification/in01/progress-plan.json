@@ -1,0 +1,22 @@
+{
+  "01": [3, "applied", "O"],
+  "02": [3, "recovered", "duplicate"],
+  "03": [3, "conflict", "InboxConflictError"],
+  "04": [4, "recovered", "O"],
+  "05": [4, "conflict", "conflict"],
+  "06": [4, "applied", "U"],
+  "07": [4, "applied", "O"],
+  "08": [5, "applied", "O", 4, "InboxStateConflictError"],
+  "09": [3, "conflict", "InboxStateConflictError"],
+  "10": [5, "recovered", "O"],
+  "11": [6, "applied", "C1", 5, "duplicate"],
+  "12": [8, "recovered", "C1", 6, "accepted"],
+  "13": [8, "applied", "C2", 7, "accepted"],
+  "14": [6, "applied", "C1", 5, "InboxReplayConflictError"],
+  "15": [6, "applied", "C1", 5, "InboxReplayConflictError"],
+  "16": [7, "applied", "C1", 6, "duplicate"],
+  "17": [5, "conflict", "InboxStateConflictError"],
+  "18": [8, "recovered", "C1"],
+  "19": [8, "applied", "C1", 5, "denied"],
+  "20": [8, "applied", "C1", 5, "manual"]
+}

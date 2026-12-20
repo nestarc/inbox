@@ -1,0 +1,341 @@
+[
+  {
+    "id": "W1",
+    "states": [
+      {
+        "status": "PROCESSING",
+        "token": 1,
+        "v": 2,
+        "attempts": 1,
+        "cycle": 1,
+        "queues": 0,
+        "expired": false
+      },
+      {
+        "status": "PROCESSING",
+        "token": 2,
+        "v": 3,
+        "attempts": 2,
+        "cycle": 2,
+        "queues": 0,
+        "expired": false
+      },
+      {
+        "status": "COMPLETED",
+        "token": 2,
+        "v": 4,
+        "attempts": 2,
+        "cycle": 2,
+        "queues": 0,
+        "expired": null
+      }
+    ],
+    "ledger": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "next",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-next"
+        }
+      ],
+      "completed": [
+        {
+          "id": "next",
+          "host": "applied",
+          "result": "result-next"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-next"
+        }
+      ],
+      "events": [
+        {
+          "id": "next",
+          "result": "result-next"
+        }
+      ]
+    }
+  },
+  {
+    "id": "W2",
+    "states": [
+      {
+        "status": "PROCESSING",
+        "token": 1,
+        "v": 2,
+        "attempts": 1,
+        "cycle": 1,
+        "queues": 0,
+        "expired": false
+      },
+      {
+        "status": "DEAD",
+        "token": 1,
+        "v": 3,
+        "attempts": 1,
+        "cycle": 1,
+        "queues": 0,
+        "expired": null
+      },
+      {
+        "status": "PENDING",
+        "token": 1,
+        "v": 4,
+        "attempts": 1,
+        "cycle": 0,
+        "queues": 1,
+        "expired": null
+      },
+      {
+        "status": "PROCESSING",
+        "token": 2,
+        "v": 5,
+        "attempts": 2,
+        "cycle": 1,
+        "queues": 1,
+        "expired": false
+      },
+      {
+        "status": "COMPLETED",
+        "token": 2,
+        "v": 6,
+        "attempts": 2,
+        "cycle": 1,
+        "queues": 1,
+        "expired": null
+      }
+    ],
+    "ledger": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "next",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-next"
+        }
+      ],
+      "completed": [
+        {
+          "id": "next",
+          "host": "applied",
+          "result": "result-next"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-next"
+        }
+      ],
+      "events": [
+        {
+          "id": "next",
+          "result": "result-next"
+        }
+      ]
+    }
+  },
+  {
+    "id": "W3",
+    "states": [
+      {
+        "status": "PROCESSING",
+        "token": 1,
+        "v": 2,
+        "attempts": 1,
+        "cycle": 1,
+        "queues": 0,
+        "expired": false
+      },
+      {
+        "status": "PROCESSING",
+        "token": 1,
+        "v": 2,
+        "attempts": 1,
+        "cycle": 1,
+        "queues": 0,
+        "expired": true
+      },
+      {
+        "status": "COMPLETED",
+        "token": 1,
+        "v": 3,
+        "attempts": 1,
+        "cycle": 1,
+        "queues": 0,
+        "expired": null
+      }
+    ],
+    "ledger": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "first",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-first"
+        }
+      ],
+      "completed": [
+        {
+          "id": "first",
+          "host": "applied",
+          "result": "result-first"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-first"
+        }
+      ],
+      "events": [
+        {
+          "id": "first",
+          "result": "result-first"
+        }
+      ]
+    }
+  },
+  {
+    "id": "W4",
+    "boundary": "before",
+    "signal": "SIGKILL",
+    "partial": 0,
+    "status": "COMPLETED",
+    "version": 4,
+    "token": 2,
+    "attempts": 2,
+    "cycle": 2,
+    "requeues": 0,
+    "leased": false,
+    "applied": 1,
+    "events": 1
+  },
+  {
+    "id": "W5",
+    "boundary": "after",
+    "signal": "SIGKILL",
+    "partial": 0,
+    "status": "COMPLETED",
+    "version": 4,
+    "token": 2,
+    "attempts": 2,
+    "cycle": 2,
+    "requeues": 0,
+    "leased": false,
+    "applied": 1,
+    "events": 1
+  },
+  {
+    "id": "W6",
+    "notice": "completed",
+    "boundary": {
+      "status": "PROCESSING",
+      "version": 2,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null,
+      "count": 0
+    },
+    "after": {
+      "status": "COMPLETED",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null,
+      "count": 1
+    },
+    "final": {
+      "status": "COMPLETED",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null,
+      "count": 1
+    }
+  },
+  {
+    "id": "W7",
+    "notice": "RECONCILIATION_FAILED",
+    "boundary": {
+      "status": "PROCESSING",
+      "version": 2,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null,
+      "count": 0
+    },
+    "after": {
+      "status": "COMPLETED",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null,
+      "count": 1
+    },
+    "final": {
+      "status": "COMPLETED",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null,
+      "count": 1
+    }
+  },
+  {
+    "id": "W8",
+    "notice": "RECONCILIATION_FAILED",
+    "boundary": {
+      "status": "PROCESSING",
+      "version": 2,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null,
+      "count": 0
+    },
+    "after": {
+      "status": "PROCESSING",
+      "version": 2,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null,
+      "count": 0
+    },
+    "final": {
+      "status": "COMPLETED",
+      "version": 4,
+      "token": 2,
+      "attempts": 2,
+      "cycle": 2,
+      "requeues": 0,
+      "error": null,
+      "count": 1
+    }
+  }
+]

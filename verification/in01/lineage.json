@@ -1,0 +1,483 @@
+[
+  {
+    "id": "F1",
+    "before": [
+      {
+        "id": "C1",
+        "parent": "O",
+        "status": "COMPLETED",
+        "consumer": "rebuild",
+        "purged": true
+      },
+      {
+        "id": "C2",
+        "parent": "C1",
+        "status": "COMPLETED",
+        "consumer": "ship",
+        "purged": true
+      },
+      {
+        "id": "M2",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "projection",
+        "purged": true
+      },
+      {
+        "id": "O",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "ship",
+        "purged": true
+      }
+    ],
+    "after": [
+      {
+        "id": "C1",
+        "parent": "O",
+        "status": "COMPLETED",
+        "consumer": "rebuild",
+        "purged": true
+      },
+      {
+        "id": "M2",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "projection",
+        "purged": true
+      },
+      {
+        "id": "O",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "ship",
+        "purged": true
+      }
+    ],
+    "refused": [
+      "O",
+      "C1"
+    ],
+    "deleted": "C2",
+    "log": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        },
+        {
+          "id": "C1",
+          "host": "recovered",
+          "result": "result-O"
+        },
+        {
+          "id": "C2",
+          "host": "recovered",
+          "result": "result-O"
+        },
+        {
+          "id": "M2",
+          "host": "recovered",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    }
+  },
+  {
+    "id": "F2",
+    "before": [
+      {
+        "id": "C1",
+        "parent": "O",
+        "status": "COMPLETED",
+        "consumer": "rebuild",
+        "purged": false
+      },
+      {
+        "id": "C2",
+        "parent": "C1",
+        "status": "PROCESSING",
+        "consumer": "ship",
+        "purged": false
+      },
+      {
+        "id": "M2",
+        "parent": null,
+        "status": "PROCESSING",
+        "consumer": "projection",
+        "purged": false
+      },
+      {
+        "id": "O",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "ship",
+        "purged": false
+      }
+    ],
+    "barrier": "pg_blocking_pids",
+    "after": [
+      {
+        "id": "C1",
+        "parent": "O",
+        "status": "COMPLETED",
+        "consumer": "rebuild",
+        "purged": false
+      },
+      {
+        "id": "C2",
+        "parent": "C1",
+        "status": "COMPLETED",
+        "consumer": "ship",
+        "purged": false
+      },
+      {
+        "id": "M2",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "projection",
+        "purged": false
+      },
+      {
+        "id": "O",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "ship",
+        "purged": false
+      }
+    ],
+    "log": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        },
+        {
+          "id": "C1",
+          "host": "recovered",
+          "result": "result-O"
+        },
+        {
+          "id": "C2",
+          "host": "recovered",
+          "result": "result-O"
+        },
+        {
+          "id": "M2",
+          "host": "recovered",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    }
+  },
+  {
+    "id": "F3",
+    "before": [
+      {
+        "id": "M2",
+        "parent": null,
+        "status": "PROCESSING",
+        "consumer": "projection",
+        "purged": false
+      },
+      {
+        "id": "O",
+        "parent": null,
+        "status": "PROCESSING",
+        "consumer": "ship",
+        "purged": false
+      }
+    ],
+    "barrier": "pg_blocking_pids",
+    "after": [
+      {
+        "id": "M2",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "projection",
+        "purged": false
+      },
+      {
+        "id": "O",
+        "parent": null,
+        "status": "COMPLETED",
+        "consumer": "ship",
+        "purged": false
+      }
+    ],
+    "log": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        },
+        {
+          "id": "M2",
+          "host": "recovered",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    }
+  },
+  {
+    "id": "R1",
+    "deleted": true,
+    "gaps": [],
+    "replies": [
+      {
+        "host": "applied",
+        "result": "result-O"
+      },
+      {
+        "host": "recovered",
+        "result": "result-O"
+      }
+    ],
+    "after": {
+      "status": "COMPLETED",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null
+    },
+    "final": {
+      "status": "COMPLETED",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null
+    },
+    "applied": 1,
+    "events": 1,
+    "completed": 2
+  },
+  {
+    "id": "R2",
+    "deleted": true,
+    "gaps": [],
+    "replies": [
+      {
+        "host": "applied",
+        "result": "result-O"
+      },
+      {
+        "host": "applied",
+        "result": "result-N"
+      }
+    ],
+    "after": {
+      "status": "COMPLETED",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null
+    },
+    "final": {
+      "status": "COMPLETED",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": null
+    },
+    "applied": 2,
+    "events": 2,
+    "completed": 2
+  },
+  {
+    "id": "R3",
+    "deleted": false,
+    "gaps": [],
+    "replies": [
+      {
+        "host": "applied",
+        "result": "result-O"
+      },
+      {
+        "host": "conflict",
+        "result": null
+      }
+    ],
+    "after": {
+      "status": "DEAD",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": "PERMANENT_ERROR"
+    },
+    "final": {
+      "status": "DEAD",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": "PERMANENT_ERROR"
+    },
+    "applied": 1,
+    "events": 1,
+    "completed": 1
+  },
+  {
+    "id": "R4",
+    "deleted": false,
+    "gaps": [],
+    "replies": [
+      {
+        "host": "applied",
+        "result": "result-O"
+      },
+      {
+        "host": "manual",
+        "result": null
+      },
+      {
+        "host": "recovered",
+        "result": "result-O"
+      }
+    ],
+    "after": {
+      "status": "DEAD",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": "PERMANENT_ERROR"
+    },
+    "final": {
+      "status": "COMPLETED",
+      "version": 6,
+      "token": 2,
+      "attempts": 2,
+      "cycle": 1,
+      "requeues": 1,
+      "error": null
+    },
+    "applied": 1,
+    "events": 1,
+    "completed": 2
+  },
+  {
+    "id": "R5",
+    "deleted": false,
+    "gaps": [
+      0,
+      1,
+      0
+    ],
+    "replies": [
+      {
+        "host": "applied",
+        "result": "result-O"
+      },
+      {
+        "host": "manual",
+        "result": null
+      },
+      {
+        "host": "recovered",
+        "result": "result-O"
+      }
+    ],
+    "after": {
+      "status": "DEAD",
+      "version": 3,
+      "token": 1,
+      "attempts": 1,
+      "cycle": 1,
+      "requeues": 0,
+      "error": "PERMANENT_ERROR"
+    },
+    "final": {
+      "status": "COMPLETED",
+      "version": 6,
+      "token": 2,
+      "attempts": 2,
+      "cycle": 1,
+      "requeues": 1,
+      "error": null
+    },
+    "applied": 1,
+    "events": 1,
+    "completed": 2
+  }
+]

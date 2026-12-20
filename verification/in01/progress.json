@@ -1,0 +1,290 @@
+{
+  "verified": {
+    "histories": 80,
+    "steps": 432
+  },
+  "counts": {
+    "applied": 11,
+    "recovered": 5,
+    "conflict": 4
+  },
+  "paths": [
+    {
+      "id": "01",
+      "limit": 3,
+      "goal": "applied",
+      "key": "O",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "O",
+        "kind": "ran",
+        "result": "result-O",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "02",
+      "limit": 3,
+      "goal": "recovered",
+      "key": "duplicate",
+      "reply": {
+        "ack": "sent",
+        "id": "O",
+        "kind": "duplicate",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "03",
+      "limit": 3,
+      "goal": "conflict",
+      "key": "InboxConflictError",
+      "reply": {
+        "kind": "InboxConflictError"
+      }
+    },
+    {
+      "id": "04",
+      "limit": 4,
+      "goal": "recovered",
+      "key": "O",
+      "reply": {
+        "claimed": 1,
+        "host": "recovered",
+        "id": "M2",
+        "kind": "ran",
+        "result": "result-O",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "05",
+      "limit": 4,
+      "goal": "conflict",
+      "key": "conflict",
+      "reply": {
+        "claimed": 1,
+        "host": "conflict",
+        "id": "M2",
+        "kind": "ran",
+        "result": null,
+        "status": "DEAD"
+      }
+    },
+    {
+      "id": "06",
+      "limit": 4,
+      "goal": "applied",
+      "key": "U",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "U",
+        "kind": "ran",
+        "result": "result-U",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "07",
+      "limit": 4,
+      "goal": "applied",
+      "key": "O",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "O",
+        "kind": "ran",
+        "result": "result-O",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "08",
+      "limit": 5,
+      "goal": "applied",
+      "key": "O",
+      "intermediate": "InboxStateConflictError",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "O",
+        "kind": "ran",
+        "result": "result-O",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "09",
+      "limit": 3,
+      "goal": "conflict",
+      "key": "InboxStateConflictError",
+      "reply": {
+        "kind": "InboxStateConflictError"
+      }
+    },
+    {
+      "id": "10",
+      "limit": 5,
+      "goal": "recovered",
+      "key": "O",
+      "reply": {
+        "claimed": 1,
+        "host": "recovered",
+        "id": "C1",
+        "kind": "ran",
+        "result": "result-O",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "11",
+      "limit": 6,
+      "goal": "applied",
+      "key": "C1",
+      "intermediate": "duplicate",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "C1",
+        "kind": "ran",
+        "result": "result-C1",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "12",
+      "limit": 8,
+      "goal": "recovered",
+      "key": "C1",
+      "intermediate": "accepted",
+      "reply": {
+        "claimed": 1,
+        "host": "recovered",
+        "id": "C2",
+        "kind": "ran",
+        "result": "result-C1",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "13",
+      "limit": 8,
+      "goal": "applied",
+      "key": "C2",
+      "intermediate": "accepted",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "C2",
+        "kind": "ran",
+        "result": "result-C2",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "14",
+      "limit": 6,
+      "goal": "applied",
+      "key": "C1",
+      "intermediate": "InboxReplayConflictError",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "C1",
+        "kind": "ran",
+        "result": "result-C1",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "15",
+      "limit": 6,
+      "goal": "applied",
+      "key": "C1",
+      "intermediate": "InboxReplayConflictError",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "C1",
+        "kind": "ran",
+        "result": "result-C1",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "16",
+      "limit": 7,
+      "goal": "applied",
+      "key": "C1",
+      "intermediate": "duplicate",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "C1",
+        "kind": "ran",
+        "result": "result-C1",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "17",
+      "limit": 5,
+      "goal": "conflict",
+      "key": "InboxStateConflictError",
+      "reply": {
+        "kind": "InboxStateConflictError"
+      }
+    },
+    {
+      "id": "18",
+      "limit": 8,
+      "goal": "recovered",
+      "key": "C1",
+      "reply": {
+        "claimed": 1,
+        "host": "recovered",
+        "id": "C2",
+        "kind": "ran",
+        "result": "result-C1",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "19",
+      "limit": 8,
+      "goal": "applied",
+      "key": "C1",
+      "intermediate": "denied",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "C1",
+        "kind": "ran",
+        "result": "result-C1",
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "id": "20",
+      "limit": 8,
+      "goal": "applied",
+      "key": "C1",
+      "intermediate": "manual",
+      "reply": {
+        "claimed": 1,
+        "host": "applied",
+        "id": "C1",
+        "kind": "ran",
+        "result": "result-C1",
+        "status": "COMPLETED"
+      }
+    }
+  ],
+  "detected": [
+    "hold",
+    "missing",
+    "unchecked"
+  ]
+}

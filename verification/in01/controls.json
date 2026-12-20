@@ -1,0 +1,220 @@
+[
+  {
+    "fault": "hold",
+    "id": "04",
+    "before": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    },
+    "reply": {
+      "host": "manual",
+      "result": null,
+      "status": "DEAD"
+    },
+    "effects": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    }
+  },
+  {
+    "fault": "missing",
+    "id": "04",
+    "before": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": null
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    },
+    "reply": {
+      "host": "manual",
+      "result": null,
+      "status": "DEAD"
+    },
+    "effects": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": null
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    }
+  },
+  {
+    "fault": "unchecked",
+    "id": "05",
+    "before": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    },
+    "reply": {
+      "host": "recovered",
+      "result": "result-O",
+      "status": "COMPLETED"
+    },
+    "effects": {
+      "applied": [
+        {
+          "g": null,
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "id": "O",
+          "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "completed": [
+        {
+          "id": "O",
+          "host": "applied",
+          "result": "result-O"
+        },
+        {
+          "id": "M2",
+          "host": "recovered",
+          "result": "result-O"
+        }
+      ],
+      "receipts": [
+        {
+          "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+          "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+          "result": "result-O"
+        }
+      ],
+      "events": [
+        {
+          "id": "O",
+          "result": "result-O"
+        }
+      ]
+    }
+  }
+]

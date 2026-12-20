@@ -1,0 +1,186 @@
+{
+  "records": [
+    {
+      "id": "X1",
+      "clustersDistinct": true,
+      "retry": {
+        "status": "PENDING",
+        "retries": 1
+      },
+      "sent": {
+        "status": "SENT",
+        "retries": 1
+      },
+      "replies": [
+        "accepted",
+        "duplicate"
+      ],
+      "overlap": "uncommitted replay",
+      "visible": [
+        "COMPLETED",
+        "PENDING"
+      ]
+    },
+    {
+      "id": "X2",
+      "sent": {
+        "status": "SENT",
+        "retries": 1
+      },
+      "lookup": [
+        "unknown",
+        "PENDING",
+        "COMPLETED"
+      ],
+      "log": {
+        "applied": [
+          {
+            "g": null,
+            "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+            "id": "O",
+            "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+            "result": "result-O"
+          }
+        ],
+        "completed": [
+          {
+            "id": "O",
+            "host": "applied",
+            "result": "result-O"
+          },
+          {
+            "id": "C1",
+            "host": "recovered",
+            "result": "result-O"
+          }
+        ],
+        "receipts": [
+          {
+            "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+            "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+            "result": "result-O"
+          }
+        ],
+        "events": [
+          {
+            "id": "O",
+            "result": "result-O"
+          }
+        ]
+      }
+    },
+    {
+      "id": "X3",
+      "old": "STALE_PLAN",
+      "staleCalls": 0,
+      "issuance": 2,
+      "g": "G1",
+      "request": "Q1",
+      "calls": 1,
+      "response": "lost",
+      "retry": "cache",
+      "result": "result-G1"
+    },
+    {
+      "id": "X4",
+      "issuance": 2,
+      "g": "G2",
+      "request": "Q2",
+      "calls": 1,
+      "result": "result-G2"
+    }
+  ],
+  "final": {
+    "applied": [
+      {
+        "g": null,
+        "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+        "id": "O",
+        "key": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+        "result": "result-O"
+      },
+      {
+        "g": "G1",
+        "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+        "id": "G1",
+        "key": "[\"tenant\",\"T\",\"X\",\"rebuild\"]",
+        "result": "result-G1"
+      },
+      {
+        "g": "G2",
+        "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+        "id": "G2",
+        "key": "[\"tenant\",\"T\",\"X\",\"rebuild\"]",
+        "result": "result-G2"
+      }
+    ],
+    "completed": [
+      {
+        "id": "O",
+        "host": "applied",
+        "result": "result-O"
+      },
+      {
+        "id": "C1",
+        "host": "recovered",
+        "result": "result-O"
+      },
+      {
+        "id": "G1",
+        "host": "applied",
+        "result": "result-G1"
+      },
+      {
+        "id": "G2",
+        "host": "applied",
+        "result": "result-G2"
+      }
+    ],
+    "receipts": [
+      {
+        "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+        "lock": "[\"tenant\",\"T\",\"X\",\"ship\"]",
+        "result": "result-O"
+      },
+      {
+        "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+        "lock": "[\"[\\\"tenant\\\",\\\"T\\\",\\\"X\\\",\\\"rebuild\\\"]\",\"G1\"]",
+        "result": "result-G1"
+      },
+      {
+        "h": "3a2473c622441ea885fcfb3fec9d733b7ec84ca7ae9c2bb5b71dbe16a03ec838",
+        "lock": "[\"[\\\"tenant\\\",\\\"T\\\",\\\"X\\\",\\\"rebuild\\\"]\",\"G2\"]",
+        "result": "result-G2"
+      }
+    ],
+    "events": [
+      {
+        "id": "O",
+        "result": "result-O"
+      },
+      {
+        "id": "G1",
+        "result": "result-G1"
+      },
+      {
+        "id": "G2",
+        "result": "result-G2"
+      }
+    ]
+  },
+  "additional": {
+    "id": "X5",
+    "sender": "SENT",
+    "original": [
+      "unknown",
+      "PENDING",
+      "COMPLETED"
+    ],
+    "applied": [
+      0,
+      0,
+      1
+    ],
+    "result": "result-second"
+  }
+}
