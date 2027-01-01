@@ -17,7 +17,7 @@ import { InboxService } from "../../src/inbox.service";
 import { InboxPermanentError } from "../../src/contracts/errors";
 import type { InboxContext, InboxEnvelope } from "../../src/contracts/types";
 import { createInboxTenancyContext } from "../../src/integrations/tenancy";
-import { consumer, createFixture, envelope } from "./fixture";
+import { consumer, createFixture, deferred, envelope } from "./fixture";
 
 describe("Inbox with @nestarc/tenancy and PostgreSQL RLS", () => {
   let fixture: Awaited<ReturnType<typeof createFixture>>;
@@ -28,8 +28,16 @@ describe("Inbox with @nestarc/tenancy and PostgreSQL RLS", () => {
   const tenancy = new TenancyService(context);
   const services = new Set<InboxService>();
 
+  function restrictedClient(max: number) {
+    const appUrl = new URL(requireTestDatabase());
+    appUrl.username = role;
+    appUrl.password = password;
+    return new PrismaClient({
+      adapter: new PrismaPg({ connectionString: appUrl.toString(), max }),
+    });
+  }
+
   beforeAll(async () => {
-    const connectionString = requireTestDatabase();
     fixture = await createFixture();
     // Only generated hex is interpolated into DDL identifiers/credentials.
     await fixture.pool.query(`
@@ -57,13 +65,8 @@ describe("Inbox with @nestarc/tenancy and PostgreSQL RLS", () => {
       GRANT SELECT, INSERT, UPDATE ON public.inbox_tenancy_test_effects TO ${role};
       GRANT SELECT, INSERT ON public.inbox_tenancy_test_shared TO ${role};
     `);
-    const appUrl = new URL(connectionString);
-    appUrl.username = role;
-    appUrl.password = password;
     // A one-connection pool makes the cleanup checks reuse the exact session.
-    prisma = new PrismaClient({
-      adapter: new PrismaPg({ connectionString: appUrl.toString(), max: 1 }),
-    });
+    prisma = restrictedClient(1);
     await prisma.$connect();
   });
 
@@ -97,11 +100,15 @@ describe("Inbox with @nestarc/tenancy and PostgreSQL RLS", () => {
 
   function inbox(
     handle: (ctx: InboxContext) => Promise<void>,
-    global?: "shared",
+    options: { global?: "shared"; client?: PrismaClient } = {},
   ) {
     const service = new InboxService({
-      prisma,
-      handlerContext: createInboxTenancyContext({ context, tenancy, global }),
+      prisma: options.client ?? prisma,
+      handlerContext: createInboxTenancyContext({
+        context,
+        tenancy,
+        global: options.global,
+      }),
       handlers: [
         {
           consumer,
@@ -182,6 +189,50 @@ describe("Inbox with @nestarc/tenancy and PostgreSQL RLS", () => {
     expect(tenancy.getCurrentTenant()).toBeNull();
   });
 
+  it("isolates overlapping handlers on distinct PostgreSQL sessions", async () => {
+    const client = restrictedClient(2);
+    const bothRunning = deferred();
+    const sessions = new Set<number>();
+    const service = inbox(
+      async (ctx) => {
+        if (ctx.scope.kind !== "tenant") throw new Error("Expected tenant");
+        const [session] = await ctx.tx.$queryRawUnsafe<Array<{ pid: number }>>(
+          "SELECT pg_backend_pid() AS pid",
+        );
+        sessions.add(session.pid);
+        // Both transactions must have bound their tenant before either reads.
+        if (sessions.size === 2) bothRunning.resolve();
+        await bothRunning.promise;
+        expect(tenancy.getCurrentTenantOrThrow()).toBe(ctx.scope.id);
+        expect(
+          await ctx.tx.$queryRawUnsafe(
+            "SELECT tenant_id FROM public.inbox_tenancy_test_effects",
+          ),
+        ).toEqual([{ tenant_id: ctx.scope.id }]);
+      },
+      { client },
+    );
+    try {
+      const receipts = await Promise.all(
+        ["tenant-a", "tenant-b"].map((id) =>
+          service.accept(incoming({ scope: { kind: "tenant", id } })),
+        ),
+      );
+      expect(await service.runOnce()).toBe(2);
+      expect(sessions.size).toBe(2);
+      for (const receipt of receipts) {
+        expect((await fixture.storage.get(receipt.id))?.status).toBe(
+          "COMPLETED",
+        );
+      }
+      expect(tenancy.getCurrentTenant()).toBeNull();
+    } finally {
+      bothRunning.resolve();
+      await service.close();
+      await client.$disconnect();
+    }
+  });
+
   it("rejects cross-tenant writes and rolls back earlier business changes with completion", async () => {
     const service = inbox(async (ctx) => {
       await write(ctx, "tenant-a");
@@ -238,19 +289,22 @@ describe("Inbox with @nestarc/tenancy and PostgreSQL RLS", () => {
   });
 
   it("allows an explicit global shared-table path without exposing tenant rows", async () => {
-    const service = inbox(async (ctx) => {
-      expect(tenancy.getCurrentTenant()).toBeNull();
-      expect(
-        await ctx.tx.$queryRawUnsafe(
-          "SELECT * FROM public.inbox_tenancy_test_effects",
-        ),
-      ).toEqual([]);
-      await ctx.tx.$executeRawUnsafe(
-        "INSERT INTO public.inbox_tenancy_test_shared VALUES ($1::uuid, $2::uuid)",
-        randomUUID(),
-        ctx.inboxId,
-      );
-    }, "shared");
+    const service = inbox(
+      async (ctx) => {
+        expect(tenancy.getCurrentTenant()).toBeNull();
+        expect(
+          await ctx.tx.$queryRawUnsafe(
+            "SELECT * FROM public.inbox_tenancy_test_effects",
+          ),
+        ).toEqual([]);
+        await ctx.tx.$executeRawUnsafe(
+          "INSERT INTO public.inbox_tenancy_test_shared VALUES ($1::uuid, $2::uuid)",
+          randomUUID(),
+          ctx.inboxId,
+        );
+      },
+      { global: "shared" },
+    );
     const receipt = await service.accept(
       incoming({ scope: { kind: "global" } }),
     );
@@ -265,7 +319,9 @@ describe("Inbox with @nestarc/tenancy and PostgreSQL RLS", () => {
   });
 
   it("does not let explicit global processing bypass tenant RLS writes", async () => {
-    const service = inbox((ctx) => write(ctx, "tenant-a"), "shared");
+    const service = inbox((ctx) => write(ctx, "tenant-a"), {
+      global: "shared",
+    });
     const receipt = await service.accept(
       incoming({ scope: { kind: "global" } }),
     );

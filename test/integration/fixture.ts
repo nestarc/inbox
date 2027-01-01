@@ -69,11 +69,15 @@ export function deferred<T = void>() {
   return { promise, resolve, reject };
 }
 
-export async function createFixture(migrate = true) {
+export async function createFixture(migrate = true, timeZone?: string) {
   const connectionString = requireTestDatabase();
   const pool = new Pool({ connectionString, max: 5 });
   const prisma = new PrismaClient({
-    adapter: new PrismaPg({ connectionString, max: 30 }),
+    adapter: new PrismaPg({
+      connectionString,
+      max: 30,
+      options: timeZone ? `-c timezone=${timeZone}` : undefined,
+    }),
   });
   await prisma.$connect();
   if (migrate) {

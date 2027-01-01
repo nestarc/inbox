@@ -2,6 +2,20 @@
 
 User-facing changes and upgrade actions for `@nestarc/inbox`.
 
+## 0.2.2 — Unreleased
+
+- Expanded the optional `@nestarc/tenancy` peer to `^0.16.2 || ^0.18.0`. Tenancy 0.17.x remains outside the range. Inbox still works without Tenancy.
+- Updated the [NestJS example](examples/README.md#tenancy-and-http-idempotency-composition) to inject both `TenancyContext` and `TenancyService` on Tenancy 0.18.0. Added `npm run test:tenancy` to check the packed candidate against PostgreSQL RLS with 0.16.2 and 0.18.0.
+
+This candidate includes the 0.2.1 time zone fixes below. Existing schema v2 installations require no migration.
+
+## 0.2.1 — Unreleased
+
+- Fixed early or delayed payload cleanup on PostgreSQL sessions outside UTC. `purgeCompletedPayload({ before })` clears only completed payloads with `completed_at < before`. Messages completed exactly at the cutoff keep their payloads. Receipts and deduplication fingerprints remain intact.
+- Fixed time shifts in the `Date` values returned for inbox records, replay requests, and `stats().oldestPendingAt` across PostgreSQL session time zones.
+
+Upgrading from schema v2 requires no database migration. The upgrade cannot restore previously cleared payloads. If you adjusted retention cutoffs to compensate for a time zone offset, remove that adjustment before resuming cleanup.
+
 ## 0.2.0 — 2026-10-28
 
 Adds application integration-test helpers and reproducible operational recovery checks. Runtime processing contracts and SQL schema v2 are unchanged; upgrading from 0.1.0 requires no database migration.

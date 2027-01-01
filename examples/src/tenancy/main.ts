@@ -19,7 +19,7 @@ import {
   type InboxHandler,
   type InboxScope,
 } from "@nestarc/inbox";
-import { PrismaClient, type Prisma } from "../generated/prisma/client";
+import { PrismaClient, Prisma } from "../generated/prisma/client";
 import { exampleDatabaseUrl } from "../common";
 
 type Payload = { targetTenant: string };
@@ -62,17 +62,23 @@ async function main() {
     const tenancyModule = TenancyModule.forRoot({
       tenantExtractor: "x-tenant-id",
     });
+    const legacyContext = process.argv.includes("--legacy-context");
+    let stagedBeforeRejection: string | undefined;
+    let rejectedWriteError: unknown;
 
     @Module({
       imports: [
         tenancyModule,
         InboxModule.forRootAsync({
           imports: [tenancyModule],
-          inject: [TenancyService],
-          useFactory: (tenancy: TenancyService) => {
-            // TenancyModule exports the configured service, but not the context
-            // provider. Public TenancyContext instances share the package's ALS.
-            const context = new TenancyContext();
+          inject: legacyContext
+            ? [TenancyService]
+            : [TenancyService, TenancyContext],
+          useFactory: (tenancy: TenancyService, injected?: TenancyContext) => {
+            // Only the 0.16.x compatibility run needs a separate context.
+            // It shares the package's async-local storage with the service.
+            const context = legacyContext ? new TenancyContext() : injected;
+            assert.ok(context instanceof TenancyContext);
             const handler: InboxHandler<Payload, Prisma.TransactionClient> = {
               consumer,
               eventType,
@@ -94,19 +100,35 @@ async function main() {
                   return;
                 }
                 assert.equal(tenancy.getCurrentTenantOrThrow(), ctx.scope.id);
+                const tenantId = ctx.scope.id;
+                const inserted = await ctx.tx.$executeRawUnsafe(
+                  "INSERT INTO public.example_tenancy_records VALUES ($1::uuid, $2, $3::uuid, 'handled')",
+                  randomUUID(),
+                  tenantId,
+                  ctx.inboxId,
+                );
+                assert.equal(inserted, 1);
                 const rows = await ctx.tx.$queryRawUnsafe<
                   Array<{ tenant_id: string }>
                 >("SELECT tenant_id FROM public.example_tenancy_records");
-                const tenantId = ctx.scope.id;
+                assert.ok(rows.length > 0);
                 assert.ok(rows.every((row) => row.tenant_id === tenantId));
-                // Deliberately use the payload value so the forged fixture below
-                // demonstrates the database's WITH CHECK policy rejecting it.
-                await ctx.tx.$executeRawUnsafe(
-                  "INSERT INTO public.example_tenancy_records VALUES ($1::uuid, $2, $3::uuid, 'handled')",
-                  randomUUID(),
-                  payload.targetTenant,
-                  ctx.inboxId,
-                );
+                // The forged fixture must trigger WITH CHECK and roll back
+                // the successful write above in the same transaction.
+                if (payload.targetTenant !== tenantId) {
+                  stagedBeforeRejection = ctx.inboxId;
+                  try {
+                    await ctx.tx.$executeRawUnsafe(
+                      "INSERT INTO public.example_tenancy_records VALUES ($1::uuid, $2, $3::uuid, 'forged')",
+                      randomUUID(),
+                      payload.targetTenant,
+                      ctx.inboxId,
+                    );
+                  } catch (error) {
+                    rejectedWriteError = error;
+                    throw error;
+                  }
+                }
               },
             };
             return {
@@ -150,7 +172,17 @@ async function main() {
       accept({ kind: "tenant", id: tenantA }, tenantB),
       accept({ kind: "global" }, ""),
     ]);
-    for (let i = 0; i < accepted.length; i++) await inbox.runOnce();
+    for (let i = 0; i < accepted.length; i++) {
+      assert.equal(await inbox.runOnce(), 1);
+      // Reuse the single connection immediately after each commit or rollback.
+      assert.equal(tenancy.getCurrentTenant(), null);
+      const [setting] = await client.$queryRawUnsafe<
+        Array<{ tenant: string | null }>
+      >(
+        "SELECT NULLIF(current_setting('app.current_tenant', true), '') AS tenant",
+      );
+      assert.equal(setting.tenant, null);
+    }
     const results = await Promise.all(
       accepted.map(async (receipt) => {
         const result = await admin.query<{ status: string }>(
@@ -161,18 +193,27 @@ async function main() {
       }),
     );
     assert.deepEqual(results, ["COMPLETED", "COMPLETED", "DEAD", "COMPLETED"]);
+    assert.equal(stagedBeforeRejection, accepted[2].id);
+    // A DEAD record alone could also reflect an unrelated database failure.
+    assert.ok(
+      rejectedWriteError instanceof Prisma.PrismaClientKnownRequestError,
+    );
+    assert.equal(rejectedWriteError.code, "P2010");
+    const adapterError = rejectedWriteError.meta?.driverAdapterError;
+    assert.ok(adapterError instanceof Error);
+    assert.partialDeepStrictEqual(adapterError.cause, {
+      originalCode: "42501",
+    });
     const rejected = await admin.query(
       "SELECT * FROM public.example_tenancy_records WHERE inbox_id=$1",
       [accepted[2].id],
     );
     assert.equal(rejected.rowCount, 0);
-    assert.equal(tenancy.getCurrentTenant(), null);
-    const [setting] = await client.$queryRawUnsafe<
-      Array<{ tenant: string | null }>
-    >(
-      "SELECT NULLIF(current_setting('app.current_tenant', true), '') AS tenant",
+    const shared = await admin.query(
+      "SELECT 1 FROM public.example_tenancy_shared WHERE inbox_id=$1",
+      [accepted[3].id],
     );
-    assert.equal(setting.tenant, null);
+    assert.equal(shared.rowCount, 1);
     const [permissions] = await client.$queryRawUnsafe<
       Array<{ rolsuper: boolean; rolbypassrls: boolean }>
     >("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user");
@@ -180,8 +221,10 @@ async function main() {
     assert.equal(permissions.rolbypassrls, false);
     console.log(
       JSON.stringify({
+        contextMode: legacyContext ? "constructor" : "injected",
         tenantsCompleted: 2,
         crossTenantWrite: "rejected",
+        priorWriteRolledBack: true,
         globalShared: "completed",
         contextAfterProcessing: null,
       }),

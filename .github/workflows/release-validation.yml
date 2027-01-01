@@ -74,6 +74,8 @@ jobs:
       - run: npm run test:integration
       - name: Test consumers of the exact candidate
         run: npm run test:package
+      - name: Test the same package with Tenancy 0.16.2 and 0.18.0 under PostgreSQL RLS
+        run: npm run test:tenancy
       - name: Test all broker and Nest integration examples
         if: matrix.node == '24' && matrix.postgres == '16'
         run: npm run test:examples

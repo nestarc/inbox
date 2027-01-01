@@ -26,7 +26,7 @@
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
-    "@nestarc/tenancy": "0.16.2",
+    "@nestarc/tenancy": "0.18.0",
     "kafkajs": "2.2.4",
     "bullmq": "5.81.5",
     "@aws-sdk/client-sqs": "3.1158.0",

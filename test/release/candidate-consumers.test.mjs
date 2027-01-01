@@ -24,12 +24,15 @@ const commit = "a".repeat(40);
 const hash = (bytes, algorithm = "sha256", encoding = "hex") =>
   createHash(algorithm).update(bytes).digest(encoding);
 
-async function fixture(t, { version = rootManifest.version } = {}) {
+async function fixture(
+  t,
+  { version = rootManifest.version, manifest = {} } = {},
+) {
   const directory = await mkdtemp(join(tmpdir(), "inbox-candidate-consumer-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const staging = join(directory, "staging");
   const files = {
-    "package.json": JSON.stringify({ ...rootManifest, version }),
+    "package.json": JSON.stringify({ ...rootManifest, version, ...manifest }),
     "dist/index.js": "module.exports = {};\n",
     "dist/index.d.ts": "export {};\n",
     "dist/testing/index.js": "module.exports = {};\n",
@@ -134,11 +137,11 @@ process.exit(81);
   };
 }
 
-async function run(script, env) {
+async function run(script, env, ...args) {
   try {
     const result = await execute(
       process.execPath,
-      [join(root, "scripts", script)],
+      [join(root, "scripts", script), ...args],
       { env, cwd: root, timeout: 30000, maxBuffer: 1024 * 1024 },
     );
     return { code: 0, output: result.stdout + result.stderr };
@@ -149,6 +152,40 @@ async function run(script, env) {
     };
   }
 }
+
+describe("packed Tenancy compatibility", () => {
+  it("strictly installs the verified archive before running any examples", async (t) => {
+    const f = await fixture(t);
+    const result = await run("test-examples.mjs", f.env, "--tenancy");
+    assert.match(result.output, /npm exited 81/);
+    const calls = await f.calls();
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].args[0], "install");
+    assert.ok(calls[0].args.includes("--strict-peer-deps"));
+    assert.equal(calls[0].sha256, hash(f.bytes));
+    assert.equal(calls[0].writable, false);
+  });
+
+  it("rejects unsupported peer ranges and a mandatory Tenancy dependency", async (t) => {
+    for (const [manifest, error] of [
+      [
+        { peerDependencies: { "@nestarc/tenancy": "^0.16.2" } },
+        /Unexpected Tenancy peer range/,
+      ],
+      [
+        { peerDependencies: { "@nestarc/tenancy": ">=0.16.2 <0.19" } },
+        /Unexpected Tenancy peer range/,
+      ],
+      [{ peerDependenciesMeta: {} }, /Tenancy must remain optional/],
+    ]) {
+      const f = await fixture(t, { manifest });
+      const result = await run("test-examples.mjs", f.env, "--tenancy");
+      assert.notEqual(result.code, 0);
+      assert.match(result.output, error);
+      assert.deepEqual(await f.calls(), []);
+    }
+  });
+});
 
 for (const script of ["test-package.mjs", "test-examples.mjs"]) {
   describe(`${script} release candidate boundary`, () => {

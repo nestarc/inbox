@@ -4,7 +4,7 @@
 
 A transactional inbox for **NestJS, Prisma, and PostgreSQL**. Store an incoming event durably, acknowledge its delivery, then commit your business writes and inbox completion in one database transaction. Retries and crash recovery use the same durable record.
 
-**Version `0.2.0` · SQL schema v2.** APIs and schema may change before 1.0; review the [changelog](CHANGELOG.md) and migration steps when upgrading.
+**Local candidate `0.2.2` · SQL schema v2.** Adds [optional Tenancy 0.18 support](#optional-tenancy) and includes the 0.2.1 fixes for payload retention and timestamp reads across PostgreSQL session time zones. Existing schema v2 installations need no migration. Review the [upgrade notes](CHANGELOG.md) before resuming cleanup.
 
 [Install](#1-install-the-package) · [Try it locally](#try-it-locally) · [Integrate with NestJS](#integrate-with-nestjs) · [Reliability evidence](#reliability-evidence) · [Performance](#performance) · [Usage guide](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/usage.md) · [Testing helpers](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/testing.md)
 
@@ -46,16 +46,16 @@ The identity is **scope + source + consumer + message ID**. Repeating that ident
 
 ### Compatibility
 
-| Component        | Current contract and validation                                                                                              |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| NestJS           | `^11.2.8`; tested with 11.2.8                                                                                                |
-| Prisma client    | `^7.10.1`; tested with 7.10.1 and its PostgreSQL driver adapter                                                              |
-| PostgreSQL       | Integration and crash-recovery tests exercised 16 and 18                                                                     |
-| Node.js          | Package engine: `>=22.12.0`. Use **22.23.4+ or 24.22.1+** to match the full validation checks and optional tenancy examples. |
-| Modules          | CommonJS and dynamic ESM imports checked from an installed tarball                                                           |
-| Optional tenancy | `@nestarc/tenancy ^0.16.2`; not required for the core package                                                                |
+| Component        | Current contract and validation                                                  |
+| ---------------- | -------------------------------------------------------------------------------- |
+| NestJS           | `^11.2.8`; tested with 11.2.8                                                    |
+| Prisma client    | `^7.10.1`; tested with 7.10.1 and its PostgreSQL driver adapter                  |
+| PostgreSQL       | Integration and crash-recovery tests exercised 16 and 18                         |
+| Node.js          | Core `>=22.12.0`. With Tenancy use Node 22 from 22.23.4 or Node 24 from 24.22.1. |
+| Modules          | CommonJS and dynamic ESM imports checked from an installed tarball               |
+| Optional tenancy | `@nestarc/tenancy` is optional. Inbox 0.2.2 accepts `^0.16.2` or `^0.18.0`.      |
 
-The package also declares Nest core, `reflect-metadata`, and `rxjs` peers. See [package.json](package.json) for exact ranges and [validation results](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/validation.md) for the combinations actually exercised.
+The package also declares Nest core, `reflect-metadata`, and `rxjs` peers. See [package.json](package.json) for exact ranges and the [0.2.0 validation record](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/validation.md) for earlier results.
 
 ## Try it locally
 
@@ -69,7 +69,7 @@ npm run test:package
 This builds a tarball, installs it in a separate consumer, starts a disposable PostgreSQL database, and checks types, imports, SQL assets, deduplication, rollback, replay, and scoped administration. A successful run ends with:
 
 ```text
-Installed @nestarc/inbox 0.2.0 tarball verification passed.
+Installed @nestarc/inbox 0.2.2 tarball verification passed.
 ```
 
 The runner ignores an existing application `DATABASE_URL`, uses a random local port, and removes its container afterward. The first run may download dependencies and a database image. Docker or database failures fail the check rather than skipping it.
@@ -102,7 +102,7 @@ The implementation is checked against real databases and installed package artif
 
 Recorded checks for the local Preview.1 baseline include **85 unit tests**, **38 database/crash tests on each of PostgreSQL 16 and 18**, **41 release checks on Node 22 and 24**, and **eight runnable integrations**. GitHub-hosted [CI run 40684612217](https://github.com/nestarc/inbox/actions/runs/40684612217) passed all four Node/PostgreSQL combinations and the examples at commit `664b4fc`. Version 0.1.0 promotes that runtime implementation and schema; the promotion changes version metadata and documentation. Counts describe the recorded runs, not a guarantee of every runtime or failure scenario. [Read the test-to-contract mapping and remaining validation](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/validation.md).
 
-The 0.2.0 follow-up adds **20 testing-helper unit checks**, **three PostgreSQL helper cases**, and actual TCP faults, pool saturation, SIGTERM, PostgreSQL standby promotion, bounded tablespace exhaustion, and RabbitMQ restart/retry/DLQ recovery checks. The [current validation record](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/validation.md) distinguishes each tested condition from deployment-specific guarantees. Existing 0.1.0 installations keep schema v2 without a migration.
+The 0.2.0 follow-up adds **20 testing-helper unit checks**, **three PostgreSQL helper cases**, and actual TCP faults, pool saturation, SIGTERM, PostgreSQL standby promotion, bounded tablespace exhaustion, and RabbitMQ restart/retry/DLQ recovery checks. The [0.2.0 validation record](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/validation.md) distinguishes each tested condition from deployment-specific guarantees. Existing 0.1.0 installations keep schema v2 without a migration.
 
 A lost commit response is tested by error injection after a real commit. Separate operational tests exercise actual connection loss and blackholes, standby promotion after confirmed WAL replay, business-tablespace ENOSPC, and bounded pool pressure. Automatic failover routing, unreplicated commit loss, WAL-volume exhaustion, and application-specific soak tests remain deployment concerns.
 
@@ -136,18 +136,13 @@ The following steps target an **existing NestJS 11 application with Prisma 7**, 
 
 ### 1. Install the package
 
-In your application directory, install Inbox and the adapter matching your Prisma client:
+For a local build of 0.2.2, run `npm ci` and `npm pack` in this checkout. The `prepack` script builds the library. In your application directory, install the resulting tarball and the adapter matching your Prisma client.
 
 ```sh
-npm install @nestarc/inbox@0.2.0
-npm install @prisma/adapter-pg@7.10.1
+npm install --strict-peer-deps /absolute/path/to/inbox/nestarc-inbox-0.2.2.tgz @prisma/adapter-pg@7.10.1
 ```
 
-For a local source build, run `npm ci` and `npm pack` in this repository checkout. `prepack` builds the library. Install the resulting tarball in your application instead:
-
-```sh
-npm install /absolute/path/to/inbox/nestarc-inbox-0.2.0.tgz
-```
+For Tenancy 0.18, append `@nestarc/tenancy@0.18.0` to that command. The published Inbox 0.2.0 accepts only `^0.16.2` when Tenancy is present. Use the tarball until `npm view @nestarc/inbox@0.2.2 version` confirms the new version is available.
 
 ### 2. Apply the schema
 
@@ -265,11 +260,35 @@ Both `accepted` and `duplicate` permit acknowledgment: Inbox now owns processing
 
 The worker is opt-in and polls every 1,000 ms by default; acceptance does not wait for the handler. Check `InboxAdminService.forTenant(id).get(receipt.id)` or `stats()` for processing progress. Close the Nest application before disconnecting its Prisma client; Inbox does not own that client. For dependency-injected clients and services, use [`forRootAsync`](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/usage.md#register-a-consumer).
 
+### Optional Tenancy
+
+Inbox works without Tenancy. The 0.2.2 candidate declares `^0.16.2 || ^0.18.0`, excluding 0.17.x. For Tenancy 0.18.0, define `inboxModule` below `orderCreated` and use `imports: [inboxModule]` in `OrdersModule`. Here `tenancyModule` is your configured `TenancyModule.forRoot(...)` or `forRootAsync(...)` module.
+
+```ts
+import { TenancyContext, TenancyService } from "@nestarc/tenancy";
+import { createInboxTenancyContext } from "@nestarc/inbox";
+
+const inboxModule = InboxModule.forRootAsync({
+  imports: [tenancyModule],
+  inject: [TenancyContext, TenancyService],
+  useFactory: (context: TenancyContext, tenancy: TenancyService) => ({
+    prisma,
+    handlers: [orderCreated],
+    worker: { enabled: true },
+    handlerContext: createInboxTenancyContext({ context, tenancy }),
+  }),
+});
+```
+
+Pass the application's raw Prisma client. The adapter sets the tenant on the existing handler transaction. Use `context.tx` for every business write. Authenticate the scope before acceptance, install matching PostgreSQL RLS policies and run handlers as a non-owner without superuser or `BYPASSRLS` privileges. Global messages are rejected by default. See the [runnable example](examples/README.md#tenancy-and-http-idempotency-composition).
+
+On **Tenancy 0.16.2**, inject only `TenancyService` and pass `context: new TenancyContext()` to the adapter. This version's declarations reference `@opentelemetry/api`. If `skipLibCheck: false` reports TS2307 for that module, install `@opentelemetry/api@1.9.0` in the consuming app. Inbox itself has no OpenTelemetry dependency.
+
 ## Recovery and integrations
 
 Failures retry with persisted exponential backoff and jitter. Permanent errors or exhausted attempts become **DEAD**, where operators can inspect and requeue them with an expected version. An explicit replay creates a **new receipt** for a completed message and preserves the original; it deliberately permits another business execution.
 
-Completed payload cleanup preserves the deduplication fingerprint and replay lineage. Deleting receipts or restoring an older database backup reduces the deduplication history. [Retries, retention, administration, and replay](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/usage.md)
+`purgeCompletedPayload({ before })` clears payloads completed strictly before the supplied `Date`. A payload completed exactly at the cutoff is retained. Cleanup preserves the deduplication fingerprint and replay lineage, but a new replay requires the original payload. Deleting receipts or restoring an older database backup reduces the deduplication history. [Retries, retention, administration, and replay](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/usage.md)
 
 | Example                         | What it demonstrates                                                       |
 | ------------------------------- | -------------------------------------------------------------------------- |
@@ -293,6 +312,7 @@ npm test
 npm run test:release
 npm run test:integration
 npm run test:package
+npm run test:tenancy
 npm run test:examples
 npm run test:operations
 npm run test:operations:database
@@ -302,6 +322,8 @@ npm run test:broker-recovery
 ```
 
 Database checks require Docker. Set `INBOX_TEST_POSTGRES_IMAGE=postgres:18-alpine` to select PostgreSQL 18 for the general fixture; its default is 16. The dedicated `test:operations:database` primary/standby and ENOSPC suite is pinned to PostgreSQL 16.
+
+In each Node 22/24 × PostgreSQL 16/18 job, `test:package` checks the candidate without Tenancy. `test:tenancy` installs the same tarball in isolated consumers with Tenancy 0.16.2 and 0.18.0 to exercise both NestJS registration paths against PostgreSQL RLS.
 
 CI and releases share a Node 22/24 × PostgreSQL 16/18 validation workflow. A GitHub Release is configured to publish the exact tested tarball through npm OIDC: prereleases to `next`, release versions such as 0.2.0 to `latest`. A separate Node 24/PostgreSQL 16 gate checks operational recovery. Manual runs only validate and dry-run. [Release setup and publishing procedure](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/releasing.md)
 

@@ -68,6 +68,23 @@ type Row = {
   replayed_at: Date | null;
 };
 
+// Prisma's pg adapter can interpret the session-local fields of a timestamptz
+// as UTC. Project UTC timestamps for the adapter without changing the shared
+// connection's time zone or the timestamptz values used in predicates.
+const RECORD_COLUMNS = `
+  i.id, i.scope_kind, i.scope_id, i.source, i.consumer, i.message_id, i.event_type,
+  i.schema_version, i.payload, i.payload_purged, i.fingerprint, i.fingerprint_version,
+  i.status, i.claim_token, i.row_version, i.attempt_count, i.cycle_attempt_count, i.requeue_count,
+  i.received_at AT TIME ZONE 'UTC' AS received_at,
+  i.completed_at AT TIME ZONE 'UTC' AS completed_at,
+  i.next_attempt_at AT TIME ZONE 'UTC' AS next_attempt_at,
+  i.lease_expires_at AT TIME ZONE 'UTC' AS lease_expires_at,
+  i.worker_id, i.last_error_code, i.last_error_message, i.last_requeue_reason, i.last_requeue_actor,
+  i.last_requeue_at AT TIME ZONE 'UTC' AS last_requeue_at,
+  i.correlation_id, i.causation_id, i.headers, i.replay_of, i.replay_request_id,
+  i.replay_source_version, i.replay_actor, i.replay_reason,
+  i.replayed_at AT TIME ZONE 'UTC' AS replayed_at`;
+
 const STATUSES: InboxStatus[] = [
   "PENDING",
   "PROCESSING",
@@ -150,15 +167,9 @@ export class PrismaInboxStorage {
       if (versions.length !== 1 || versions[0]?.version !== 2)
         throw new InboxSchemaError();
       // Reading the complete projection detects incomplete/old migrations without modifying schema.
-      await this.prisma
-        .$queryRawUnsafe(`SELECT id, scope_kind, scope_id, source, consumer,
-        message_id, event_type, schema_version, payload, payload_purged, fingerprint,
-        fingerprint_version, status, claim_token, row_version, attempt_count,
-        cycle_attempt_count, requeue_count, received_at, completed_at, next_attempt_at,
-        lease_expires_at, worker_id, last_error_code, last_error_message, last_requeue_reason,
-        last_requeue_actor, last_requeue_at, correlation_id, causation_id, headers,
-        replay_of, replay_request_id, replay_source_version, replay_actor, replay_reason, replayed_at
-        FROM public.nestarc_inbox LIMIT 0`);
+      await this.prisma.$queryRawUnsafe(
+        `SELECT ${RECORD_COLUMNS} FROM public.nestarc_inbox i LIMIT 0`,
+      );
       const constraints = await this.prisma.$queryRawUnsafe<
         { valid: boolean }[]
       >(`
@@ -298,7 +309,7 @@ export class PrismaInboxStorage {
         row_version=i.row_version+1,attempt_count=i.attempt_count+1,
         cycle_attempt_count=i.cycle_attempt_count+1,worker_id=$4,
         lease_expires_at=clock_timestamp()+($5::double precision * interval '1 millisecond')
-        FROM candidates c WHERE i.id=c.id RETURNING i.*`,
+        FROM candidates c WHERE i.id=c.id RETURNING ${RECORD_COLUMNS}`,
           consumers,
           maxAttempts,
           limit,
@@ -409,7 +420,7 @@ export class PrismaInboxStorage {
 
   async get(id: string, scope?: InboxScope): Promise<InboxRecord | null> {
     const rows = await this.prisma.$queryRawUnsafe<Row[]>(
-      `SELECT * FROM public.nestarc_inbox
+      `SELECT ${RECORD_COLUMNS} FROM public.nestarc_inbox i
       WHERE id=$1::uuid AND ($2::text IS NULL OR (scope_kind=$2 AND scope_id=$3))`,
       id,
       ...scopeValues(scope),
@@ -429,7 +440,7 @@ export class PrismaInboxStorage {
     if (options.status !== undefined && !STATUSES.includes(options.status))
       throw new InboxValidationError("Invalid inbox status.");
     const rows = await this.prisma.$queryRawUnsafe<Row[]>(
-      `SELECT * FROM public.nestarc_inbox
+      `SELECT ${RECORD_COLUMNS} FROM public.nestarc_inbox i
       WHERE ($1::text IS NULL OR (scope_kind=$1 AND scope_id=$2))
         AND ($3::text IS NULL OR status=$3) AND ($4::text IS NULL OR consumer=$4)
         AND ($5::uuid IS NULL OR id > $5::uuid)
@@ -455,12 +466,12 @@ export class PrismaInboxStorage {
     actor: string,
   ): Promise<InboxRecord> {
     const rows = await this.prisma.$queryRawUnsafe<Row[]>(
-      `UPDATE public.nestarc_inbox
+      `UPDATE public.nestarc_inbox i
       SET status='PENDING',cycle_attempt_count=0,requeue_count=requeue_count+1,
         next_attempt_at=clock_timestamp(),row_version=row_version+1,
         last_requeue_reason=$5,last_requeue_actor=$6,last_requeue_at=clock_timestamp()
       WHERE id=$1::uuid AND ($2::text IS NULL OR (scope_kind=$2 AND scope_id=$3))
-        AND status='DEAD' AND row_version=$4::bigint RETURNING *`,
+        AND status='DEAD' AND row_version=$4::bigint RETURNING ${RECORD_COLUMNS}`,
       id,
       ...scopeValues(scope),
       expectedVersion,
@@ -489,7 +500,7 @@ export class PrismaInboxStorage {
         const existing = async () =>
           (
             await tx.$queryRawUnsafe<Row[]>(
-              `SELECT * FROM public.nestarc_inbox
+              `SELECT ${RECORD_COLUMNS} FROM public.nestarc_inbox i
         WHERE scope_kind=$1 AND scope_id=$2 AND replay_request_id=$3::uuid`,
               original.scope_kind,
               original.scope_id,
@@ -517,13 +528,13 @@ export class PrismaInboxStorage {
         )
           throw new InboxStateConflictError();
         const rows = await tx.$queryRawUnsafe<Row[]>(
-          `INSERT INTO public.nestarc_inbox
+          `INSERT INTO public.nestarc_inbox AS i
         (id,scope_kind,scope_id,source,consumer,message_id,event_type,schema_version,payload,
           fingerprint,fingerprint_version,correlation_id,causation_id,headers,
           replay_of,replay_request_id,replay_source_version,replay_actor,replay_reason,replayed_at)
         VALUES ($1::uuid,$2,$3,$4,$5,$6,$7,$8::integer,$9::jsonb,$10,$11::integer,$12,$13,$14::jsonb,
           $15::uuid,$16::uuid,$17::bigint,$18,$19,clock_timestamp())
-        ON CONFLICT DO NOTHING RETURNING *`,
+        ON CONFLICT DO NOTHING RETURNING ${RECORD_COLUMNS}`,
           randomUUID(),
           original.scope_kind,
           original.scope_id,
@@ -569,7 +580,8 @@ export class PrismaInboxStorage {
       { status: InboxStatus; count: bigint | string; oldest: Date | null }[]
     >(
       `
-      SELECT status,count(*) AS count,min(received_at) AS oldest FROM public.nestarc_inbox
+      SELECT status,count(*) AS count,min(received_at) AT TIME ZONE 'UTC' AS oldest
+      FROM public.nestarc_inbox
       WHERE ($1::text IS NULL OR (scope_kind=$1 AND scope_id=$2)) GROUP BY status`,
       ...scopeValues(scope),
     );
@@ -615,7 +627,8 @@ export class PrismaInboxStorage {
       ORDER BY completed_at,id LIMIT $4::integer FOR UPDATE SKIP LOCKED
     ) UPDATE public.nestarc_inbox i SET payload=NULL,payload_purged=true,row_version=i.row_version+1
       FROM candidates c WHERE i.id=c.id`,
-      before,
+      // Include the UTC offset explicitly when PostgreSQL parses the cutoff.
+      before.toISOString(),
       ...scopeValues(scope),
       limit,
     );

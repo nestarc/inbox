@@ -2,25 +2,19 @@
 
 These examples import the installed `@nestarc/inbox` package and use a real PostgreSQL database. The outbox and webhook examples run once, assert their results, and exit. The RabbitMQ example additionally requires the local broker fixture.
 
-Use Node 22.23.4+ or 24.22.1+ for the full examples project because it includes `@nestarc/tenancy` 0.16.2. The package's full `npm run test:examples` command builds a tarball, installs these examples in an isolated directory, and executes every example against temporary fixtures.
+Use Node 22 from 22.23.4 or Node 24 from 24.22.1 for the examples project. It pins `@nestarc/tenancy` 0.18.0. The published Inbox 0.2.0 excludes that version, so use the local 0.2.2 candidate for these examples. The core Inbox package still works without Tenancy.
 
 ## Install the package
 
-Run these commands from `examples/`:
+To test a local build, run `npm ci` and `npm pack` from the repository root. Then run these commands from `examples/`.
 
 ```sh
-npm install --no-save @nestarc/inbox@0.2.0
+npm install --strict-peer-deps --no-save ../nestarc-inbox-0.2.2.tgz
 npm run generate
 npm run build
 ```
 
-To run against a local source build instead, run `npm ci` and `npm pack` from the repository root. Then, from `examples/`, install the tarball and regenerate/build:
-
-```sh
-npm install --no-save ../nestarc-inbox-0.2.0.tgz
-npm run generate
-npm run build
-```
+Once 0.2.2 is available on npm, you can replace the install command with `npm install --strict-peer-deps --no-save @nestarc/inbox@0.2.2`.
 
 The automated test runners always install the tarball built from the checkout, so they exercise the exact candidate artifact. Prisma 7.10.1 uses the PostgreSQL driver adapter and the generated client in `src/generated/prisma`. Version 0.2.0 retains schema v2 and the processing runtime first published in 0.1.0, and adds the optional testing-helper subpath.
 
@@ -108,7 +102,11 @@ The individual commands use `INBOX_EXAMPLE_KAFKA_BROKER`, `INBOX_EXAMPLE_SQS_END
 
 ## Tenancy and HTTP idempotency composition
 
-`npm run tenancy` uses actual `TenancyModule`, `TenancyContext`, and `TenancyService` instances with `createInboxTenancyContext`. It creates a restricted PostgreSQL login role, applies the example RLS policies, and verifies tenant-specific reads/writes, cross-tenant rejection, transaction-local setting cleanup, and explicit global shared-table processing. Role creation is fixture setup performed with the dedicated example database owner; the handler role never bypasses RLS. Production policy/role provisioning remains an application migration responsibility.
+After [preparing the database](#start-a-dedicated-database), run `npm run tenancy` from `examples/`. The [Tenancy 0.18.0 example](src/tenancy/main.ts) injects `TenancyContext` and `TenancyService` into the Inbox factory. It passes a raw Prisma client to Inbox and binds the tenant to the handler's existing `context.tx` with `createInboxTenancyContext`.
+
+The database owner provisions a restricted handler role and [RLS policies](sql/tenancy.sql). The example verifies tenant-specific reads and writes, cross-tenant rejection, transaction-local setting cleanup and explicit global shared-table processing. Production applications must authorize the message scope before acceptance and provision their own roles and policies.
+
+To check both supported registration paths, run `npm run test:tenancy` from the repository root with Docker running. The 0.16.2 consumer injects `TenancyService` and creates `new TenancyContext()`. The 0.18.0 consumer injects both providers. The optional peer range excludes 0.17.x.
 
 `npm run idempotency` uses actual `@nestarc/idempotency/postgres` storage at a local HTTP boundary. It verifies cached response replay and conflicting content, waits for the HTTP response record's real expiry, then resends the stable event ID. Inbox still returns `duplicate`, the durable content conflict still receives 422, and the business projection remains singular. HTTP response retention and Inbox receipt retention serve different lifetimes.
 
