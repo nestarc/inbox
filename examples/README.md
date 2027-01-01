@@ -2,19 +2,19 @@
 
 These examples import the installed `@nestarc/inbox` package and use a real PostgreSQL database. The outbox and webhook examples run once, assert their results, and exit. The RabbitMQ example additionally requires the local broker fixture.
 
-Use Node 22 from 22.23.4 or Node 24 from 24.22.1 for the examples project. It pins `@nestarc/tenancy` 0.18.0. The published Inbox 0.2.0 excludes that version, so use the local 0.2.2 candidate for these examples. The core Inbox package still works without Tenancy.
+Use Node 22 from 22.23.4 or Node 24 from 24.22.1 for the examples project. It pins `@nestarc/tenancy` 0.18.0. Use Inbox 0.2.2 for these examples. The core Inbox package still works without Tenancy.
 
 ## Install the package
 
-To test a local build, run `npm ci` and `npm pack` from the repository root. Then run these commands from `examples/`.
+Run these commands from `examples/`.
 
 ```sh
-npm install --strict-peer-deps --no-save ../nestarc-inbox-0.2.2.tgz
+npm install --strict-peer-deps --no-save @nestarc/inbox@0.2.2
 npm run generate
 npm run build
 ```
 
-Once 0.2.2 is available on npm, you can replace the install command with `npm install --strict-peer-deps --no-save @nestarc/inbox@0.2.2`.
+To test a local build, run `npm ci` and `npm pack` at the repository root first. In the install command above, replace `@nestarc/inbox@0.2.2` with `../nestarc-inbox-0.2.2.tgz`.
 
 The automated test runners always install the tarball built from the checkout, so they exercise the exact candidate artifact. Prisma 7.10.1 uses the PostgreSQL driver adapter and the generated client in `src/generated/prisma`. Version 0.2.0 retains schema v2 and the processing runtime first published in 0.1.0, and adds the optional testing-helper subpath.
 

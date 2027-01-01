@@ -4,7 +4,7 @@
 
 A transactional inbox for **NestJS, Prisma, and PostgreSQL**. Store an incoming event durably, acknowledge its delivery, then commit your business writes and inbox completion in one database transaction. Retries and crash recovery use the same durable record.
 
-**Local candidate `0.2.2` · SQL schema v2.** Adds [optional Tenancy 0.18 support](#optional-tenancy) and includes the 0.2.1 fixes for payload retention and timestamp reads across PostgreSQL session time zones. Existing schema v2 installations need no migration. Review the [upgrade notes](CHANGELOG.md) before resuming cleanup.
+**Version `0.2.2` · SQL schema v2.** This release adds [optional Tenancy 0.18 support](#optional-tenancy) and fixes payload retention and timestamp reads across PostgreSQL session time zones. Existing schema v2 installations need no migration. Review the [upgrade notes](CHANGELOG.md) before resuming cleanup.
 
 [Install](#1-install-the-package) · [Try it locally](#try-it-locally) · [Integrate with NestJS](#integrate-with-nestjs) · [Reliability evidence](#reliability-evidence) · [Performance](#performance) · [Usage guide](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/usage.md) · [Testing helpers](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/testing.md)
 
@@ -136,13 +136,13 @@ The following steps target an **existing NestJS 11 application with Prisma 7**, 
 
 ### 1. Install the package
 
-For a local build of 0.2.2, run `npm ci` and `npm pack` in this checkout. The `prepack` script builds the library. In your application directory, install the resulting tarball and the adapter matching your Prisma client.
+Install Inbox in your application directory. Match the PostgreSQL adapter version to your Prisma client.
 
 ```sh
-npm install --strict-peer-deps /absolute/path/to/inbox/nestarc-inbox-0.2.2.tgz @prisma/adapter-pg@7.10.1
+npm install --strict-peer-deps @nestarc/inbox@0.2.2 @prisma/adapter-pg@7.10.1
 ```
 
-For Tenancy 0.18, append `@nestarc/tenancy@0.18.0` to that command. The published Inbox 0.2.0 accepts only `^0.16.2` when Tenancy is present. Use the tarball until `npm view @nestarc/inbox@0.2.2 version` confirms the new version is available.
+For Tenancy 0.18, append `@nestarc/tenancy@0.18.0` to that command. If your Tenancy version satisfies `^0.16.2`, you can upgrade Inbox first and keep your current [tenant context registration](#optional-tenancy).
 
 ### 2. Apply the schema
 
@@ -262,7 +262,7 @@ The worker is opt-in and polls every 1,000 ms by default; acceptance does not wa
 
 ### Optional Tenancy
 
-Inbox works without Tenancy. The 0.2.2 candidate declares `^0.16.2 || ^0.18.0`, excluding 0.17.x. For Tenancy 0.18.0, define `inboxModule` below `orderCreated` and use `imports: [inboxModule]` in `OrdersModule`. Here `tenancyModule` is your configured `TenancyModule.forRoot(...)` or `forRootAsync(...)` module.
+Inbox works without Tenancy. Inbox 0.2.2 declares `^0.16.2 || ^0.18.0`, excluding 0.17.x. For Tenancy 0.18.0, define `inboxModule` below `orderCreated` and use `imports: [inboxModule]` in `OrdersModule`. Here `tenancyModule` is your configured `TenancyModule.forRoot(...)` or `forRootAsync(...)` module.
 
 ```ts
 import { TenancyContext, TenancyService } from "@nestarc/tenancy";
@@ -325,7 +325,7 @@ Database checks require Docker. Set `INBOX_TEST_POSTGRES_IMAGE=postgres:18-alpin
 
 In each Node 22/24 × PostgreSQL 16/18 job, `test:package` checks the candidate without Tenancy. `test:tenancy` installs the same tarball in isolated consumers with Tenancy 0.16.2 and 0.18.0 to exercise both NestJS registration paths against PostgreSQL RLS.
 
-CI and releases share a Node 22/24 × PostgreSQL 16/18 validation workflow. A GitHub Release is configured to publish the exact tested tarball through npm OIDC: prereleases to `next`, release versions such as 0.2.0 to `latest`. A separate Node 24/PostgreSQL 16 gate checks operational recovery. Manual runs only validate and dry-run. [Release setup and publishing procedure](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/releasing.md)
+CI and releases share a Node 22/24 × PostgreSQL 16/18 validation workflow. A GitHub Release is configured to publish the exact tested tarball through npm OIDC: prereleases to `next`, release versions such as 0.2.2 to `latest`. A separate Node 24/PostgreSQL 16 gate checks operational recovery. Manual runs only validate and dry-run. [Release setup and publishing procedure](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/releasing.md)
 
 [Changelog](CHANGELOG.md) · [Full usage guide](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/usage.md) · [Validation record](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/validation.md) · [Architecture decision](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/adr/0001-durable-inbox.md) · [Roadmap](https://github.com/nestarc/inbox/blob/a8f1fce01fa9e6c002b13bf8d561fdeca73efd21/docs/implementation-roadmap.md)
 
